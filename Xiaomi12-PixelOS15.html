@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>国行小米 12 装 PixelOS 15 · Seven 与 CodeX</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#617087;--line:#dfe6ef;--blue:#2563eb;--paper:#fff;--wash:#f4f7fb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+a{color:var(--blue)}.topbar{background:#12213a;color:#e8eef9;padding:1rem max(calc((100% - 1180px)/2),1.2rem);display:flex;justify-content:space-between;gap:1rem;align-items:center}.topbar a{color:#fff;text-decoration:none;font-weight:700}
+.layout{max-width:1180px;margin:1.5rem auto;padding:0 1rem;display:grid;grid-template-columns:260px minmax(0,1fr);gap:1.5rem;align-items:start}
+nav{position:sticky;top:1rem;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:1rem;max-height:calc(100vh - 2rem);overflow:auto}nav strong{display:block;margin-bottom:.5rem}nav a{display:block;padding:.28rem .25rem;text-decoration:none;font-size:.9rem;line-height:1.45}nav a.sub{padding-left:1rem;color:var(--muted)}
+article{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(1.2rem,4vw,3rem);box-shadow:0 12px 36px #12213a0b}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.25;margin:.4rem 0 1.3rem}h2{font-size:1.45rem;line-height:1.35;margin:2.4rem 0 .8rem;padding-top:.5rem;border-top:1px solid var(--line)}h3{font-size:1.12rem;margin:1.7rem 0 .5rem}p{margin:.8rem 0}li{margin:.35rem 0}blockquote{margin:0 0 1.5rem;padding:.9rem 1rem;border:1px solid #cfe0ff;border-radius:12px;background:#f1f6ff;color:#254273}
+pre{overflow:auto;padding:1rem;border-radius:12px;background:#111827;color:#e5edf8;font-size:.9rem;line-height:1.55}pre code{white-space:pre}code{font-family:Consolas,"Cascadia Code",monospace}p code,li code,td code{padding:.12em .35em;border-radius:5px;background:#edf2f8;font-size:.9em;overflow-wrap:anywhere}
+.table-wrap{overflow:auto;margin:1rem 0}table{border-collapse:collapse;min-width:100%;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:.65rem .75rem;border:1px solid var(--line)}th{background:#f3f6fa}footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}.credit{font-weight:700;color:#30415c}
+@media(max-width:800px){.layout{grid-template-columns:1fr;margin:.7rem auto}nav{position:static;max-height:none}.topbar{padding:1rem}}
+@media print{body{background:#fff;font-size:11pt}.topbar,nav{display:none}.layout{display:block;margin:0;padding:0}article{box-shadow:none;border:0;padding:0}a{color:inherit;text-decoration:none}pre,.table-wrap{break-inside:avoid}h2{break-after:avoid}}
+</style></head><body>
+<div class="topbar"><a href="index.html">Seven × CodeX · 小米 12 ROM 文档</a><span>PixelOS 15</span></div>
+<div class="layout"><nav aria-label="本文目录"><strong>本文目录</strong><a href="#section-01">1　指定本次使用的工具和文件</a>
+<a href="#section-02">2　进 Fastboot 并确认写入条件</a>
+<a href="#section-03">3　写入国行 HyperOS 2 · 清除数据</a>
+<a href="#section-04">4　先确认 HyperOS 能正常运行</a>
+<a href="#section-05">5　按 PixelOS 的 cupid 教程写入启动镜像</a>
+<a class="sub" href="#section-06">仅当仍进入小米原厂 Recovery 时</a>
+<a href="#section-07">6　安装 PixelOS 压缩包</a>
+<a href="#section-08">7　成功后格式化并启动</a>
+<a href="#section-09">需要恢复国行时</a>
+<a href="#section-10">版本依据与局限</a></nav>
+<article><h1>国行小米 12 装 PixelOS 15 · Windows PowerShell 操作单</h1>
+<blockquote><p><strong>由 Seven 与 CodeX 合作撰写与整理。</strong> 这是针对指定机型与版本的个人操作指南。示例目录为 C:\xiaomi12，请按自己的电脑路径修改。刷写前备份数据，并重新核对对应版本的官方说明。</p></blockquote>
+<p>适用机型为 2201123C（cupid）。从已解锁的 MIUI 14 到国行 OS2.0.10.0.VLCCNXM，再到 PixelOS 15 20250504-1448。全程用 Google Platform-Tools。HyperOS 阶段使用小米原包内的批处理来安排写入顺序，无需打开 MiFlash。</p>
+<p><strong>两次清除数据</strong>　先备份手机里的新文件和验证器，确保小米、Google 账号在另一台设备上能登录。第 3 步会覆盖用户数据，第 7 步会再格式化一次。保持 BL 解锁。只连接这台手机，电量建议 70% 以上，电脑接电并关闭自动睡眠。关闭其他手机助手、模拟器和刷机工具。</p>
+<p><strong>逐步执行</strong>　这是阅读用的清单。每次只复制当前步骤，在同一个 PowerShell 窗口执行。碰到 FAILED、设备不符、返回值未知或校验失败，先停下，保存完整输出。不要重锁、手动换槽或删掉原厂检查。正在传输时不要拔线。</p>
+<h2 id="section-01">1　指定本次使用的工具和文件</h2>
+<p>打开一个新的 PowerShell 窗口。以下路径设置只影响这个窗口，重新打开后先重复这一步。</p>
+<pre><code class="language-powershell">$tools = 'C:\xiaomi12\platform-tools'
+$stock = 'C:\xiaomi12\HyperOS\cupid_images_OS2.0.10.0.VLCCNXM_15.0'
+$rom = 'C:\xiaomi12\pixelOS'
+$adb = "$tools\adb.exe"
+$fb = "$tools\fastboot.exe"
+$sn = 'YOUR_DEVICE_SERIAL'
+Set-Location -LiteralPath $tools
+$env:Path = "$tools;$env:Path"
+where.exe fastboot
+Get-Content -LiteralPath "$stock\images\anti_version.txt"
+&amp; $adb devices</code></pre>
+<p><code>where.exe</code> 第一行应为 <code>C:\xiaomi12\platform-tools\fastboot.exe</code>，防回滚文件为 <code>1</code>。将 $sn 改成 adb devices 显示的本机序列号，并确认该行状态为 device。如果显示 <code>unauthorized</code>，解锁屏幕并允许 USB 调试后重新检查。</p>
+<h2 id="section-02">2　进 Fastboot 并确认写入条件</h2>
+<pre><code class="language-powershell">&amp; $adb -s $sn reboot bootloader</code></pre>
+<p>等到 FASTBOOT 画面再查。也可在关机后按住音量下和电源键进入。在 Fastboot 模式下不需要 ADB 授权。</p>
+<pre><code class="language-powershell">&amp; $fb devices
+&amp; $fb -s $sn getvar product
+&amp; $fb -s $sn oem device-info
+&amp; $fb -s $sn getvar anti
+&amp; $fb -s $sn getvar hw-revision</code></pre>
+<div class="table-wrap"><table><thead><tr><th>核对项</th><th>继续条件</th></tr></thead><tbody><tr><td>设备与机型</td><td>仅有目标手机，序列号与 $sn 相符，product 为 cupid</td></tr><tr><td>解锁</td><td>Device unlocked 为 true。若 oem 查询不支持，可单独运行 <code>&amp; $fb -s $sn getvar unlocked</code>，应为 yes。没有明确结果就暂停</td></tr><tr><td>anti</td><td>按原厂脚本和本包的限制，须能读出 0 或 1。大于 1、空白或查询报错时不要继续</td></tr><tr><td>hw-revision</td><td>本包原厂脚本要求数值大于 10000。查询失败、格式不明或数值不符就停</td></tr></tbody></table></div>
+<p>只做完这一步还没有写入分区。如果暂时不刷，可以在这里用 <code>&amp; $fb -s $sn reboot</code> 返回 MIUI。</p>
+<h2 id="section-03">3　写入国行 HyperOS 2 · 清除数据</h2>
+<p><strong>再确认备份完成、四项检查通过、仍在 FASTBOOT。</strong> 保持当前目录为 Google 工具目录，让原厂批处理调用此处的 fastboot。不要双击脚本，绝对不要选名称带 lock 的脚本。</p>
+<pre><code class="language-powershell">Set-Location -LiteralPath $tools
+&amp; "$stock\flash_all.bat" -s $sn
+$LASTEXITCODE</code></pre>
+<p>整个脚本结束后才查看退出码。应为 0，实际写入无 FAILED，手机自动重启。大分区分多段发送时耐心等待。若失败，保持现状，记下首个失败的命令和分区，先不要强制重启、重跑或继续刷 PixelOS。</p>
+<h2 id="section-04">4　先确认 HyperOS 能正常运行</h2>
+<p>进入桌面，按需完成激活，跳过可选的数据恢复和系统更新。检查版本 OS2.0.10.0.VLCCNXM、Android 15、基带、SIM 卡、Wi-Fi、相机和指纹。此时不要放回重要数据。打开开发者选项和 USB 调试，重新授权电脑。</p>
+<pre><code class="language-powershell">&amp; $adb devices
+&amp; $adb -s $sn shell getprop ro.build.version.incremental
+&amp; $adb -s $sn shell getprop ro.build.version.release
+&amp; $adb -s $sn shell getprop ro.boot.vbmeta.device_state</code></pre>
+<p>确认版本符合、Android 为 15、BL 为 <code>unlocked</code>。有异常就停在 HyperOS。都正常后执行下一条。</p>
+<pre><code class="language-powershell">&amp; $adb -s $sn reboot bootloader</code></pre>
+<p>等到 FASTBOOT 再检查。</p>
+<pre><code class="language-powershell">&amp; $fb devices
+&amp; $fb -s $sn getvar product
+&amp; $fb -s $sn getvar current-slot</code></pre>
+<p>确认设备仍是这台 cupid，记下当前槽位 a 或 b。原厂脚本最后设置 a。如果槽位异常或读不到，先核实原因，不要手动改槽。</p>
+<h2 id="section-05">5　按 PixelOS 的 cupid 教程写入启动镜像</h2>
+<p>以下每条单独运行。每次发送和写入都成功，才继续下一条。不要中途启动 Android。</p>
+<pre><code class="language-powershell">&amp; $fb -s $sn flash vendor_boot "$rom\vendor_boot-cupid_20250504_1448.img"</code></pre>
+<pre><code class="language-powershell">&amp; $fb -s $sn flash dtbo "$rom\dtbo-cupid_20250504_1448.img"</code></pre>
+<pre><code class="language-powershell">&amp; $fb -s $sn flash boot "$rom\boot-cupid_20250504_1448.img"</code></pre>
+<pre><code class="language-powershell">&amp; $fb -s $sn reboot recovery</code></pre>
+<p><strong>看到 PixelOS Recovery 且有 Apply update → Apply from ADB</strong>，直接进第 6 步。若为小米恢复菜单，先不要选清除数据或连接小米助手。</p>
+<h3 id="section-06">仅当仍进入小米原厂 Recovery 时</h3>
+<p>PixelOS 的三镜像说明没有单列 recovery 的刷写。这个机型有独立的 recovery 分区，刚才的原厂脚本已写入小米恢复镜像。下面是依据同机型分区资料和同批官方 PixelOS 镜像推断的补救方法，未在你的手机实测。遇到黑屏、循环重启、其他未知界面或之前任一步失败，不能直接套用。</p>
+<p>在没有写入任务进行时，用音量下和电源键回到 FASTBOOT。核对同一台手机、同一槽位，并确认 recovery 有槽位。</p>
+<pre><code class="language-powershell">&amp; $fb devices
+&amp; $fb -s $sn getvar product
+&amp; $fb -s $sn getvar current-slot
+&amp; $fb -s $sn getvar has-slot:recovery</code></pre>
+<p>只有机型为 cupid、槽位没变、最后一项为 yes 时才考虑补刷当前槽的 recovery。镜像需与已校验的同批文件一致。不要改成双槽写入。若不确定，保留屏幕照片和命令输出，停在这里。</p>
+<pre><code class="language-powershell">&amp; $fb -s $sn flash recovery "$rom\recovery-cupid_20250504_1448.img"</code></pre>
+<p>确认写入成功后再执行。</p>
+<pre><code class="language-powershell">&amp; $fb -s $sn reboot recovery</code></pre>
+<p>仍然没有进入支持 Apply from ADB 的 PixelOS Recovery 就停。不要重复刷入，也不要在小米 Recovery 里安装 PixelOS。</p>
+<h2 id="section-07">6　安装 PixelOS 压缩包</h2>
+<p>在手机选择 <strong>Apply update → Apply from ADB</strong>。若触屏不可用，可用音量键移动、电源键确认。</p>
+<pre><code class="language-powershell">&amp; $adb devices</code></pre>
+<p>仅连接这台手机，确认它显示 <code>sideload</code>；Recovery 中的设备标识可能变化。以下 <code>-d</code> 会选择唯一的 USB 设备。ZIP 保持原样。</p>
+<pre><code class="language-powershell">&amp; $adb -d sideload "$rom\PixelOS_cupid-15.0-20250504-1448.zip"</code></pre>
+<p>等手机端明确显示安装成功，例如 <code>Install from ADB completed with status 0</code>。电脑进度停在 47% 不能单独判断成败。签名验证失败、Error 7、非零状态或手机仍在安装时，不要强制继续、格式化或重启。已有官方整包，无需额外安装 GApps、Root、内核或 vendor_dlkm。</p>
+<h2 id="section-08">7　成功后格式化并启动</h2>
+<p>依照此版本 PixelOS 的全新安装顺序，先装 ZIP，成功后再格式化。</p>
+<ol><li>返回主菜单，选 <strong>Factory reset → Format data/factory reset → Format data</strong>。这会再次清除内部存储。</li><li>确认格式化成功，回到主菜单，选 <strong>Reboot to recovery</strong>。部分界面在 <strong>Advanced</strong> 下。</li><li>重新进入 Recovery 后选 <strong>Reboot system now</strong>。不需要再次安装 ZIP 或格式化。</li><li>首次启动耐心等待。若反复回到 Recovery、显示损坏或持续重启，保存提示，不要反复清空数据。</li><li>进入桌面后检查 Android 15、SIM 通话和数据、Wi-Fi、蓝牙、相机、指纹、Google Play 登录和通知。保留国行恢复包并保持 BL 解锁。</li></ol>
+<h2 id="section-09">需要恢复国行时</h2>
+<p>仅在原厂完整包仍适用、手机能进 Fastboot、BL 仍解锁且第 2 步检查再次通过时，可重新使用第 3 步恢复国行系统，数据会清空。若系统已经升级到别的底层，先重新评估防回滚。若写入底层分区中断，或 Fastboot 无法识别，先排查并保留日志，不要盲目重复或上锁。</p>
+<h2 id="section-10">版本依据与局限</h2>
+<ul><li>PixelOS 的 <a href="https://raw.githubusercontent.com/PixelOS-AOSP/official_devices/fifteen/API/instructions/cupid.md" target="_blank" rel="noopener noreferrer">cupid 安装说明</a> 以 OS2.0.1.0.VLCMIXM 或更新固件为基准，说明其他地区也可用。没有单独列出国行 OS2.0.10.0.VLCCNXM 的验证结论。使用国行完整包是本次选定的升级方式。</li><li><a href="https://raw.githubusercontent.com/PixelOS-AOSP/official_devices/fifteen/API/devices/cupid.json" target="_blank" rel="noopener noreferrer">PixelOS 设备记录</a> 标明已停更。此包为 2025-05-04 版，安全补丁 2025-04-05。重要账号应保留其他可信登录及恢复方式。</li><li><a href="https://sourceforge.net/projects/pixelos-releases/files/fifteen/cupid/recovery/20250504-1448/" target="_blank" rel="noopener noreferrer">同批镜像</a> · <a href="https://raw.githubusercontent.com/PixelOS-AOSP/official_devices/fifteen/API/updater/cupid.json" target="_blank" rel="noopener noreferrer">ROM 校验值</a> · <a href="https://xmfirmwareupdater.com/hyperos/cupid/stable/OS2.0.10.0.VLCCNXM/" target="_blank" rel="noopener noreferrer">国行线刷包信息</a></li><li><a href="https://raw.githubusercontent.com/LineageOS/lineage_wiki/main/_data/devices/cupid.yml" target="_blank" rel="noopener noreferrer">同机型分区资料</a> · <a href="https://source.android.com/docs/core/ota/ab/ab_implement" target="_blank" rel="noopener noreferrer">Android A/B 默认槽位行为</a> · <a href="https://developer.android.com/tools/adb" target="_blank" rel="noopener noreferrer">ADB 官方操作说明</a></li></ul>
+<footer><p class="credit">由 Seven 与 CodeX 合作撰写与整理</p><p>此页由原 Markdown 操作单转换并整理为 HTML。示例序列号与电脑路径已作通用化处理。</p><p><a href="index.html">返回文档首页</a></p></footer>
+</article></div></body></html>
