@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小米 12 · LineageOS 24.0 手动刷机</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202d31;background:#fff;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}main{display:grid;grid-template-columns:210px minmax(0,1fr);max-width:1100px;margin:0 auto;gap:45px;padding:28px 24px 80px}nav{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 38px);overflow:auto}nav a{display:block;text-decoration:none;padding:6px 9px;font-size:15px;border-left:2px solid #dde7e5}nav a:hover,nav a:focus{background:#e6f5ee;border-color:#187459}nav b{display:block;margin:0 0 12px 9px}a{color:#006451}header small{color:#50656e}h1{font-size:28px;line-height:1.4;margin:6px 0 15px}h2{font-size:21px;line-height:1.5;color:#183a3b;margin:0 0 12px}p{margin:12px 0}section{border-top:1px solid #c7d7d8;padding:23px 0 15px}section:target h2{color:#00624f}aside{background:#eaf6f1;padding:12px 16px;border-left:4px solid #247851;margin:14px 0}aside.warn{background:#fff2eb;border-color:#c44622;color:#7e2716}.cmd{padding:10px 15px;margin:10px 0 18px;background:#f1f5f7;border-left:3px solid #546a7a}small{font-size:13px}.cmd small{font-weight:600;color:#3b556a;user-select:none}.write,.wipe{border-color:#bd4718;background:#fff4ee}.write small,.wipe small{color:#983408}.reboot{border-color:#9c7308;background:#fff8e7}pre,code{font:14px/1.6 Consolas,"Courier New",monospace}code{background:#edf1f3;padding:1px 3px}pre{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none;padding:0;user-select:all}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}th,td{vertical-align:top;text-align:left;border-bottom:1px solid #d8e3e4;padding:9px}td:first-child,th:first-child{width:31%}th{color:#183a3b;background:#edf4f4}#s11 td{font:13px/1.6 Consolas,monospace;user-select:all}label{display:flex;gap:10px;margin:9px 0;align-items:flex-start}input{width:18px;height:18px;flex:none;accent-color:#05725b;margin-top:5px}label:has(:checked){color:#40725f}ol,ul{padding-left:23px}li{margin-bottom:6px}footer{font-size:14px;border-top:1px solid #d8e3e4;padding:18px 0}
+@media(max-width:780px){main{display:flex;flex-direction:column;padding:20px 15px;gap:12px}article{min-width:0}nav{position:static;display:grid;grid-template-columns:1fr 1fr;width:100%;overflow:visible;max-height:none}nav b{display:none}nav a{font-size:14px;padding:4px}h1{font-size:23px}pre,code{font-size:13px}td,th{padding:6px}}
+@media print{main{display:block;padding:0}nav,footer{display:none}body{font-size:11pt}pre,.cmd,tr,aside{break-inside:avoid}h2{break-after:avoid}}
+.site-credit{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.7rem 1rem;margin:0 0 1rem;border:1px solid #dbe4f0;border-radius:12px;background:#f5f8fc;color:#475569;font-size:.9rem}.site-credit a{color:#2563eb;text-decoration:none}@media(max-width:680px){.site-credit{align-items:flex-start;flex-direction:column}}</style></head>
+<body id="top"><main><nav aria-label="目录"><b>小米 12 操作目录</b><a href="#s1">01　准备与备份</a>
+<a href="#s2">02　电脑与文件</a>
+<a href="#s3">03　确认设备</a>
+<a href="#s4">04　原厂线刷</a>
+<a href="#s5">05　原厂开机验收</a>
+<a href="#s6">06　写入四个镜像</a>
+<a href="#s7">07　安装系统 ZIP</a>
+<a href="#s8">08　安装 Google 服务</a>
+<a href="#s9">09　开机验收</a>
+<a href="#s10">10　排错与恢复</a>
+<a href="#s11">11　文件与来源</a></nav>
+<article><div class="site-credit"><a href="index.html">← 文档首页</a><span>由 Seven 与 CodeX 合作撰写与整理</span></div><header><small>国行 2201123C · cupid · 2026 年 12 月 16 日</small><h1>小米 12 刷入 LineageOS 24.0</h1></header>
+<section id="s1"><h2>1. 开始前</h2>
+<p>本手册只适用于国行小米 12 标准版 <strong>2201123C / cupid</strong>，目标是 <strong>LineageOS 24.0（Android 17）+ MindTheGapps 17 手机 ARM64 版</strong>。从 PixelOS 15 出发，先恢复国行 HyperOS 3 并检查硬件，再安装 LineageOS 和 Google 服务。使用原厂脚本与 Google Platform-Tools，全程保持 BL 解锁。</p>
+<aside class="warn">两次清空手机内部存储。第一次是执行小米原厂 flash_all.bat，第二次是在 Lineage Recovery 选择格式化。电脑上的文件不会因这两步被清空。请在电脑上打开本手册，操作时不要依赖手机上的副本。</aside>
+<p><strong>为何先回国行系统</strong>　LineageOS 的小米 12 安装页要求安装前已有 Android 15 原厂固件，并使用该 Android 版本的最新更新。现有基带与旧国行包相符，单靠 PixelOS 的版本号无法确认所有底层组件已更新。本手册采用已校验的国行 OS3.0.3.0.VLCCNXM。HyperOS 3 在这个包上基于 Android 15。</p>
+<div class="checks"><label><input type="checkbox"><span>已将需要保留的照片、聊天记录、下载和验证器迁移到其他设备，抽查备份能打开。确认能在别处登录 Google 和小米账号，能收到验证码。</span></label><label><input type="checkbox"><span>你已说明退出了 Google 账号。请在手机「设置 → 密码和账号」确认没有 Google 账号，仅退出某个 App 不够。无需向任何人提供密码或验证码。</span></label><label><input type="checkbox"><span>电脑接电并暂停自动睡眠，手机电量充足。只连这台手机，使用可靠的数据线并直连 USB 接口。关闭手机助手、模拟器与其他刷机工具。</span></label><label><input type="checkbox"><span>不要解压 LineageOS 和 MindTheGapps 的 ZIP，不要替换同名镜像。保留已解压的国行包，整个过程中不执行任何上锁操作。</span></label></div>
+<p><strong>读法</strong>　电脑用 Windows PowerShell，普通权限即可。每次执行一个代码块，等当前命令返回并核对结果。出现异常就停在原处，保留电脑输出和手机提示，先看文末排错。</p></section>
+<section id="s2"><h2>2. 准备 PowerShell</h2>
+<p>按 Win 键搜索 PowerShell 并打开。保持这个窗口到操作结束。若中途关闭了窗口，重新执行本节的环境设置和检查即可，不要重做已完成的刷写。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>Set-Location -LiteralPath 'C:\xiaomi12\platform-tools'
+$env:Path = 'C:\xiaomi12\platform-tools;' + $env:Path
+where.exe fastboot
+.\fastboot.exe --version
+.\adb.exe version</code></pre></div>
+<p><code>where.exe fastboot</code> 的第一项应是 <code>C:\xiaomi12\platform-tools\fastboot.exe</code>。两项工具均应显示 37.0.3。环境变量只对当前窗口生效，原厂脚本会用它找到正确的 fastboot。</p>
+<p><strong>核对原厂脚本和防回滚值</strong>　这几行只读取电脑文件。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>Get-FileHash -LiteralPath 'C:\xiaomi12\HyperOS\OS3.0.3.0.VLCCNXM\cupid_images_OS3.0.3.0.VLCCNXM_15.0\flash_all.bat' -Algorithm SHA256 | Select-Object -ExpandProperty Hash
+Get-Content -LiteralPath 'C:\xiaomi12\HyperOS\OS3.0.3.0.VLCCNXM\cupid_images_OS3.0.3.0.VLCCNXM_15.0\images\anti_version.txt'</code></pre></div>
+<p>脚本 SHA-256 应为 <code>A4FA7EDFCAF674BEFCEF43D89C065C2697AA90F98D54922688646B4750FA5E5D</code>，防回滚值应为 <code>1</code>。任一不同就停下。</p>
+<p><strong>核对两个下载目录</strong>　文件名应和文末校验表完全相同，不应有浏览器追加的括号或重复扩展名。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>Get-ChildItem -LiteralPath 'C:\xiaomi12\LineageOS\20261210','C:\xiaomi12\GApps' -File | Select-Object Name,Length</code></pre></div>
+<p>预计有四个 IMG 和两个 ZIP。文件已校验过，如有重新下载或替换，请先按附录核对。</p></section>
+<section id="s3"><h2>3. 进入 Fastboot 并核对手机</h2>
+<p><strong>推荐按键进入</strong>　正常关机，按住「音量下 + 电源」，直到出现 FASTBOOT 字样再松手，接好 USB。若已经看见 FASTBOOT，直接检查设备即可。</p>
+<p><strong>也可从 PixelOS 进入</strong>　若已打开 USB 调试，可用下方两条命令代替按键。手机解锁后允许这台电脑调试。第一条必须只有一台设备且状态为 <code>device</code>，才能执行第二条。已经进 Fastboot 的人跳过这两条。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>.\adb.exe devices -l</code></pre></div>
+<div class="cmd reboot"><small>重启设备 · PowerShell</small><pre><code>.\adb.exe -d reboot bootloader</code></pre></div>
+<p><strong>两种进入方式都要做以下检查</strong>　先看电脑能否识别手机。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>.\fastboot.exe devices</code></pre></div>
+<p>只能有一行，序列号后有 <code>fastboot</code>。列表为空、出现多台或序列号不符都停下。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>.\fastboot.exe getvar product
+.\fastboot.exe getvar unlocked
+.\fastboot.exe getvar anti
+.\fastboot.exe getvar hw-revision
+.\fastboot.exe getvar is-userspace
+.\fastboot.exe getvar current-slot</code></pre></div>
+<table><thead><tr><th>检查项</th><th>你这台手机的预期结果</th></tr></thead><tbody><tr><td>product</td><td>cupid，必须完全一致</td></tr><tr><td>unlocked</td><td>yes，secure: yes 不能代替此项</td></tr><tr><td>anti</td><td>1，与原厂包一致</td></tr><tr><td>hw-revision</td><td>20002，原厂脚本要求大于 10000</td></tr><tr><td>is-userspace</td><td>no，表示处于引导加载程序的 Fastboot 模式</td></tr><tr><td>current-slot</td><td>此前为 b，刷完国行包后通常为 a。仅记录，不手动切换</td></tr></tbody></table>
+<p>PixelOS 曾显示 2201123G 和 locked。选包依据是此前核实的国行硬件和 Fastboot 实测。若本次结果与关键项冲突、为空或出现 <code>FAILED</code>，放下写入步骤。不要重新解锁或修改脚本。</p>
+<aside>这里可以安全暂停。若你还没执行过任何写入，想先回 PixelOS，可以在该 Fastboot 模式下执行 .\fastboot.exe reboot。开始写入后不要套用这条退出方法。</aside></section>
+<section id="s4"><h2>4. 刷入国行 HyperOS 3</h2>
+<aside class="warn">第一次清空。以下原厂脚本会擦除数据、写入多个分区、将活动槽设为 a，并自动重启。确认备份和设备检查完成后再执行。严禁选择 flash_all_lock.bat。也不要用 flash_all_except_storage.bat 跨系统保留数据。</aside>
+<p>确保仍处于 Fastboot 模式，PowerShell 在 <code>C:\xiaomi12\platform-tools</code>。先复核本窗口环境和连接。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>Get-Location
+where.exe fastboot
+.\fastboot.exe devices</code></pre></div>
+<p>确认只有这一台手机、工具路径正确，再运行下面这条。它只调用已检查过的国行原厂 <code>flash_all.bat</code>。不要双击文件夹里相似的脚本。</p>
+<div class="cmd wipe"><small>清空并刷入 · PowerShell</small><pre><code>&amp; 'C:\xiaomi12\HyperOS\OS3.0.3.0.VLCCNXM\cupid_images_OS3.0.3.0.VLCCNXM_15.0\flash_all.bat'</code></pre></div>
+<p><strong>等待脚本自行结束</strong>　大分区 <code>super</code> 会分块写入，可能长时间停在一行。保持 USB 连接，不要关闭窗口、按电源键或重复执行。等看到末尾 <code>Rebooting</code> 成功且命令提示符返回，马上查看退出码。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>$LASTEXITCODE</code></pre></div>
+<p><strong>继续条件</strong>　退出码为 <code>0</code>，实际擦写、设置活动槽及重启均成功，手机开始进入小米系统。仅看到某一行 <code>OKAY</code> 还不足以判定整套操作完成。</p>
+<p><strong>停止条件</strong>　若机型、防回滚或硬件检查报错，实际写入出现 <code>FAILED</code>、<code>Flash ... error</code>，退出码非零，或脚本提前结束，停止后续步骤。保存末尾输出，保持当前模式，不要跳过检查、手动切槽或强制重启。</p></section>
+<section id="s5"><h2>5. 在 HyperOS 里检查一次</h2>
+<p>等手机进入国行 HyperOS 桌面，完成最少设置即可。若要求验证之前的账号，按原厂提示完成验证。可跳过的账号登录、云恢复、应用迁移暂时跳过，接下来还要格式化一次。</p>
+<div class="checks"><label><input type="checkbox"><span>打开「设置 → 我的设备／关于手机」，核实系统为 OS3.0.3.0.VLCCNXM，Android 15。若版本不同或又收到更新，先核对版本，避免无意改变底层固件。</span></label><label><input type="checkbox"><span>测试触摸、Wi-Fi、蓝牙、相机、充电和指纹。有 SIM 卡时测试通话、短信、移动数据以及可用的 VoLTE 或 Wi-Fi 通话。若无卡，蜂窝功能仍待验证。</span></label><label><input type="checkbox"><span>若出现基带未知、无服务、无法正常进桌面等问题，留在原厂系统排查。若在这一步添加了 Google 账号，再次移除后才继续。</span></label></div>
+<aside>这是中途休息的好位置。可以在国行系统里正常关机，改天继续。恢复操作时先做第 2 节的环境检查，直接接本节下面的 Fastboot 核验。</aside>
+<p>关机后按「音量下 + 电源」进入 FASTBOOT。此时可直接使用 Fastboot，无需为了下一步重新设置 Android 的 USB 调试。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>.\fastboot.exe devices
+.\fastboot.exe getvar product
+.\fastboot.exe getvar unlocked
+.\fastboot.exe getvar anti
+.\fastboot.exe getvar is-userspace
+.\fastboot.exe getvar current-slot</code></pre></div>
+<p>应只有一台，依次为 <code>cupid</code>、<code>yes</code>、<code>1</code>、<code>no</code>、<code>a</code>。原厂脚本已明确设置 a。若不符，先停下核对原厂刷写记录，尤其不要自行修改槽位。</p></section>
+<section id="s6"><h2>6. 安装 Lineage Recovery</h2>
+<p>保持 Fastboot 模式。从此处开始使用 <code>LineageOS\20261210</code> 目录里的镜像。下列四次刷写每次都要看到发送和写入成功，通常各有 <code>OKAY</code>，无 <code>FAILED</code> 或 <code>error</code> 才继续。</p>
+<aside class="warn">写入第一个镜像后，直接按顺序继续至 Recovery。不要在中间开机进入 Android。若某一步失败，留在当前模式，先排查。</aside>
+<p><strong>第 1 个镜像 · boot</strong></p>
+<div class="cmd write"><small>写入设备 · PowerShell</small><pre><code>.\fastboot.exe flash boot 'C:\xiaomi12\LineageOS\20261210\boot.img'</code></pre></div>
+<p><strong>第 2 个镜像 · dtbo</strong></p>
+<div class="cmd write"><small>写入设备 · PowerShell</small><pre><code>.\fastboot.exe flash dtbo 'C:\xiaomi12\LineageOS\20261210\dtbo.img'</code></pre></div>
+<p><strong>第 3 个镜像 · vendor_boot</strong></p>
+<div class="cmd write"><small>写入设备 · PowerShell</small><pre><code>.\fastboot.exe flash vendor_boot 'C:\xiaomi12\LineageOS\20261210\vendor_boot.img'</code></pre></div>
+<p><strong>重启回引导加载程序</strong>　这一步在第 3 和第 4 个镜像之间。等 FASTBOOT 画面重新出现后检查设备。不要省略命令末尾的 <code>bootloader</code>。</p>
+<div class="cmd reboot"><small>重启设备 · PowerShell</small><pre><code>.\fastboot.exe reboot bootloader</code></pre></div>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>.\fastboot.exe devices
+.\fastboot.exe getvar product</code></pre></div>
+<p>仍为同一台 <code>cupid</code> 才继续。</p>
+<p><strong>第 4 个镜像 · recovery</strong></p>
+<div class="cmd write"><small>写入设备 · PowerShell</small><pre><code>.\fastboot.exe flash recovery 'C:\xiaomi12\LineageOS\20261210\recovery.img'</code></pre></div>
+<p><strong>立即进入 Recovery</strong></p>
+<div class="cmd reboot"><small>重启设备 · PowerShell</small><pre><code>.\fastboot.exe reboot recovery</code></pre></div>
+<p>手机应出现 <strong>LineageOS 标志和 Recovery 菜单</strong>。若看到小米原厂 Recovery、PixelOS Recovery 或其他界面，先不要格式化。正确进入后可以触屏操作，触屏不可用时用音量键选择、电源键确认。</p>
+<p>这套设备指引只要求上面的四个镜像。不要擅自添加 <code>_ab</code> 后缀，不刷额外的 <code>vbmeta</code>、<code>super_empty</code>，也不修改验证选项。</p></section>
+<section id="s7"><h2>7. 格式化并安装 LineageOS</h2>
+<aside class="warn">第二次清空。仅在确认 Lineage Recovery 标志后，操作手机上的 Factory Reset。完成后不要启动系统，直到下一节的 Google 服务也安装完毕。</aside>
+<ol><li>选 <strong>Factory Reset</strong>（恢复出厂设置）。</li><li>选 <strong>Format data / factory reset</strong>（格式化数据），按屏幕再次确认。等显示成功，例如 <code>Data wipe complete</code>。若报错则停止。</li><li>返回主菜单，依次选 <strong>Apply update → Apply from ADB</strong>（应用更新 → 从 ADB 安装）。手机将等待电脑传输。</li></ol>
+<p>电脑仍在 Platform-Tools 目录。运行以下检查，只有一台设备且状态为 <code>sideload</code> 才发送 ZIP。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>.\adb.exe devices</code></pre></div>
+<div class="cmd write"><small>写入设备 · PowerShell</small><pre><code>.\adb.exe -d sideload 'C:\xiaomi12\LineageOS\20261210\lineage-24.0-20261210-nightly-cupid-signed.zip'</code></pre></div>
+<p>正常可见 <code>Total xfer: 1.00x</code>。若电脑停在 47%，请看手机最终结果。只有 Recovery 报告安装成功，例如 <code>Install completed with status 0</code>，才继续。</p>
+<aside class="warn">若 LineageOS 主包显示 Signature verification failed，选择 No 并停止，重新校验主包。主包与 Google 附加包的处理不同。</aside>
+<p>主包成功后，如果询问是否重启回 Recovery 以安装附加包，选择 <strong>Yes</strong>。若没弹窗，返回菜单选择 <strong>Advanced → Reboot to recovery</strong>（部分版本写作 Reboot recovery）。等重新出现 Lineage Recovery 标志。<strong>此处不要点 Reboot system now，也不要再次格式化。</strong></p></section>
+<section id="s8"><h2>8. 安装 MindTheGapps 再首次开机</h2>
+<p>再次进入 Lineage Recovery 后，依次选择 <strong>Apply update → Apply from ADB</strong>。每发一个 ZIP 都要重新打开这个接收菜单。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>.\adb.exe devices</code></pre></div>
+<p>确认手机再次显示 <code>sideload</code>。传输的是下面这个手机 ARM64 版 ZIP。</p>
+<div class="cmd write"><small>写入设备 · PowerShell</small><pre><code>.\adb.exe -d sideload 'C:\xiaomi12\GApps\MindTheGapps-17.0.0-arm64-20261127_104311.zip'</code></pre></div>
+<p><strong>仅限此处</strong>　如果屏幕提示 <code>Signature verification failed</code> 并询问 <code>Install anyway?</code>，确认发的就是已核对过 SHA-256 的 MindTheGapps 后，才可选 <strong>Yes</strong>。它使用不同签名。若出现架构、Android 版本、挂载、空间或其他安装报错，停止，记录具体提示。</p>
+<p>等待 Recovery 明确显示安装成功。返回主菜单，首次选择 <strong>Reboot system now</strong>（立即重启系统）。如果出现没有安装系统、数据损坏等警告，先停下拍照，不要反复清空。</p>
+<p>首次开机通常不超过约 15 分钟。持续停在同一动画或反复重启时，按排错表处理。解锁提示本身不代表失败，不要为消除提示而上锁。</p></section>
+<section id="s9"><h2>9. 首次开机与日常使用</h2>
+<div class="checks"><label><input type="checkbox"><span>进入桌面后，到「设置 → 关于手机 → Android 版本」核对 Android 17 和 LineageOS 24.0。用系统界面确认，不要只看可能沿用小米版本号的系统指纹。</span></label><label><input type="checkbox"><span>先测试通话、短信、数据、Wi-Fi、相机、蓝牙和指纹。确认能正常重启后，再逐步迁移个人数据。</span></label><label><input type="checkbox"><span>联网、开启自动日期和时间，登录 Google，更新 Play 商店及应用。到「Play 商店 → 头像 → 设置 → 关于」查看 Play 保护机制认证状态。</span></label><label><input type="checkbox"><span>通过 Play 商店安装 Chrome 并设为默认浏览器，安装 OpenAI 发布的 ChatGPT，测试登录、发送消息和重开后是否仍登录。</span></label><label><input type="checkbox"><span>安装或更新 Google 应用及 Gemini，测试实际对话。如要用电源键唤起，在设置中搜索「数字助理应用」，根据可用选项选择 Google，再在 Google 设置中选择 Gemini。</span></label><label><input type="checkbox"><span>安装 YouTube，确认头像、订阅、播放记录和视频播放正常。想要 Pixel 风格可最后再装 Lawnchair 并设为默认桌面，无需额外刷入启动器。</span></label></div>
+<p><strong>登录与更新</strong>　BL 保持解锁，第三方系统无法保证通过 Play 认证或特定 App 的检查。应用登录失败时按具体报错排查账号、服务地区、网络和浏览器，可先用官方网页测试。不要为了消除提示在 LineageOS 里锁 BL。以后同一主版本使用系统更新器，升级 Android 大版本前先读对应的官方升级页并重新匹配 GApps。</p></section>
+<section id="s10"><h2>10. 遇到异常时</h2>
+<table><thead><tr><th>遇到的现象</th><th>先这样做</th></tr></thead><tbody><tr><td>ADB 无设备、unauthorized 或 offline</td><td>在 Android 内确认已解锁屏幕、开启 USB 调试并允许此电脑。若在 Recovery，先点 Apply from ADB。Fastboot 模式下改用 fastboot devices。</td></tr><tr><td>Fastboot 不显示设备或 waiting for any device</td><td>仅在尚未开始写入时检查 USB 线、接口和 Windows 设备管理器中的 Android Bootloader Interface。不要在写入时拔线。</td></tr><tr><td>提示文件找不到</td><td>确认第 2 节工作目录，检查文件名是否多出 (1) 或重复后缀。使用原路径，不拿其他系统的同名 IMG 补缺。</td></tr><tr><td>原厂脚本报错或意外中断</td><td>记录失败的分区、错误原文和退出码。保持可用的 Fastboot，不要因为脚本停住就直接重启。不要跳过防回滚或硬件检查。</td></tr><tr><td>没有进入 Lineage Recovery</td><td>先别格式化。确认第 6 节四个镜像、写入结果与中途回到 bootloader 的步骤。若已确认 recovery 写入成功，可关机后按住音量上和电源至 MI 标志再松开。</td></tr><tr><td>Sideload 停在 47% 或 failed to read command: Success</td><td>看手机端结果。手机仍安装时继续等，明确 status 0 或成功才算完成。非零、Error 或结果不明就停，不能只看百分比。</td></tr><tr><td>ZIP 签名失败</td><td>系统主包选 No 并查 SHA-256。仅在第 8 节对已核对的 MindTheGapps 附加包，按该节说明确认。</td></tr><tr><td>装完 ROM 误进系统，漏装 GApps</td><td>不要继续导入数据。先备份新增数据，确认仍能进入 Lineage Recovery 后，从第 7 节重新做干净安装，包含再次格式化，然后紧接第 8 节。</td></tr><tr><td>首次开机长时间无进展或循环重启</td><td>记录停在哪一屏。确定没有正在写入后，检查能否进入 Lineage Recovery 或 Fastboot。不要反复格式化或凭猜测切槽。</td></tr></tbody></table>
+<p><strong>确实要恢复到国行时</strong>　如果仍能进 Fastboot，先重新做第 2、3 节的核对。设备仍为 cupid、BL 解锁、防回滚与本包相容、脚本和固件完整，且明确接受再次清空后，才按第 4 节恢复，完成第 5 节开机检查就停。若此前原厂脚本已失败，须先解决失败原因。无法进入 Fastboot 或 Recovery 时，停止尝试，联系小米售后。</p>
+<p>需要协助时提供当前步骤、手机屏幕提示和电脑末尾约 20 行输出即可。遮住序列号、IMEI、邮箱和任何验证码。</p></section>
+<section id="s11"><h2>11. 文件校验记录与依据</h2>
+<p>于 2026 年 12 月 16 日核对。小米国行 TGZ 为 7,703,197,936 字节，CRC64 与小米服务器一致。原厂包解压后 104 个文件与压缩包内内容一致，<code>flash_all.bat</code> 引用的 43 个文件齐全，未发现上锁指令。包内防回滚值为 1。以下哈希对应本机这一批文件。</p>
+<table><thead><tr><th>文件</th><th>SHA-256</th></tr></thead><tbody><tr><td>lineage-24.0-20261210-nightly-cupid-signed.zip</td><td>27d57563b32253e5212f6cfecede305333fa2e4ad12a8e80a890b0dd7f065194</td></tr><tr><td>boot.img</td><td>722921e7328571202519eb454f51a65c3775e1aa9eb2748381eaad2760f07986</td></tr><tr><td>dtbo.img</td><td>605523a50a09a7acd9d313f826c6efb58516fa69430674afa8bb306f4a957f06</td></tr><tr><td>recovery.img</td><td>01e5d3f2a285454301afd290035540b378d834ec1f2e6bc85c3c02425721d7da</td></tr><tr><td>vendor_boot.img</td><td>afeab054bb6966d0ab8812f2f3c577fb25b8f1d50048ce1b3c3f4f4cde3fe7c0</td></tr><tr><td>MindTheGapps-17.0.0-arm64-20261127_104311.zip</td><td>3e4cbb79d9b5caf74ebbbfaacf2097a59c48ad9432eaeff4c879842fda3bbd75</td></tr><tr><td>cupid_images_OS3.0.3.0.VLCCNXM_20260506.0000.00_15.0_cn_4cfca91ed0.tgz</td><td>8dafdb74199910d2f6d90760c3fe9e9cac1e666de9a7de39812e7758cd2ee8ef</td></tr></tbody></table>
+<p>若文件改动过，可用下面的只读命令重新计算六个文件的 SHA-256。哈希字母大小写无关。</p>
+<div class="cmd read"><small>检查与设置 · PowerShell</small><pre><code>Get-ChildItem -LiteralPath 'C:\xiaomi12\LineageOS\20261210','C:\xiaomi12\GApps' -File | Get-FileHash -Algorithm SHA256 | Format-List Path,Hash</code></pre></div>
+<p>核对依据包括本机原厂脚本、安装包清单以及下列官方页面。下列网址需要联网，操作正文可离线使用。</p>
+<ul><li><a href="https://wiki.lineageos.org/devices/cupid/install/" rel="noreferrer" target="_blank">LineageOS 小米 12 安装说明</a></li><li><a href="https://wiki.lineageos.org/devices/cupid/" rel="noreferrer" target="_blank">LineageOS 小米 12 设备页</a></li><li><a href="https://download.lineageos.org/api/v2/devices/cupid/builds" rel="noreferrer" target="_blank">LineageOS 发布文件和 SHA-256</a></li><li><a href="https://wiki.lineageos.org/gapps/" rel="noreferrer" target="_blank">Google 附加包版本表</a></li><li><a href="https://github.com/MindTheGapps/17.0.0-arm64/releases/tag/MindTheGapps-17.0.0-arm64-20261127_104311" rel="noreferrer" target="_blank">MindTheGapps 17 ARM64 本次版本</a></li><li><a href="https://developer.android.com/tools/releases/platform-tools" rel="noreferrer" target="_blank">Google Platform-Tools</a></li><li><a href="https://help.openai.com/en/articles/8142208-chatgpt-android-app-faq" rel="noreferrer" target="_blank">ChatGPT 安卓版常见问题</a></li></ul></section>
+<footer><a href="#top">回到目录</a></footer></article></main></body></html>
